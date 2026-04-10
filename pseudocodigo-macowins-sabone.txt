@@ -1,0 +1,117 @@
+######### Pseudocódigo - TP0 - Macowins #########
+
+/*
+- El cálculo del precio de una prenda se delega en su EstadoPrenda
+- El cálculo del recargo de una venta se delega en el TipoPago */
+
+######## PRENDA #########
+CLASE abstracta EstadoPrenda
+  METODO calcularPrecio(precioBase)
+FIN CLASE
+
+
+/*La clase abstracta EstadoPrenda representa los distintos estados posibles de una prenda.
+  Cada metodo determinará como calcular el precio de la misma */
+
+
+
+CLASE Nueva HEREDA EstadoPrenda
+  METODO calcularPrecio(precioBase)
+    RETURN precioBase
+  FIN METODO
+FIN CLASE
+
+CLASE Promoción HEREDA EstadoPrenda
+
+  Float descuento
+
+  METODO calcularPrecio(precioBase)
+    RETURN precioBase - descuento
+  FIN METODO
+FIN CLASE
+
+CLASE Liquidación HEREDA EstadoPrenda
+
+   METODO calcularPrecio(precioBase)
+	 RETURN precioBase * 0.5
+   FIN METODO
+FIN CLASE
+
+CLASE Prenda
+     Float precioBase
+     EstadoPrenda estado,
+     Cadena tipo
+
+  METODO precio()
+     RETURN estado.calcularPrecio(precioBase)
+  FIN METODO
+FIN CLASE
+
+/*La clase Prenda delega el calculo del precio en el objeto EstadoPrenda, el cual define el comportamiento según el estado */
+
+######## VENTAS #########
+
+CLASE Venta
+  List<ItemVenta> items
+  Cadena fecha
+  TipoPago tipoPago
+
+  METODO total()
+    total = 0
+    PARA CADA item EN items
+      total += item.prenda.precio() * item.cantidad
+    FIN
+    RETURN tipoPago.calcularRecargo(total, items)
+  FIN METODO
+FIN CLASE
+
+CLASE ItemVenta
+  Prenda prenda
+  Integer cantidad
+FIN CLASE
+
+CLASE ABSTRACTA TipoPago
+ METODO calcularRecargo(total,items)
+FIN CLASE
+
+/* La clase abstracta TipoPago representa las distintas formas de pago posibles
+   dejando la responsabilidad de calcular el recargo en Tarjeta o Efectivo */
+
+
+CLASE Tarjeta HEREDA TipoPago
+
+  Entero cantidadCuotas
+  Real coeficienteFijo
+
+  METODO calcularRecargo(total, items)
+    Real recargo = cantidadCuotas * coeficienteFijo
+    PARA CADA item EN items
+       recargo += 0.01 * item.prenda.precio() * item.cantidad
+    FIN
+    RETURN recargo + total
+  FIN METODO
+FIN CLASE
+
+CLASE Efectivo HEREDA TipoPago
+   METODO calcularRecargo(total, items)
+      RETURN total
+   FIN METODO
+FIN CLASE
+
+CLASE Macowins
+  List<Venta> ventas
+
+  METODO registrarVenta(venta)
+    ventas.agregar(venta)
+  FIN METODO
+
+  METODO gananciasDelDia(fecha)
+    Float totalGanancia = 0
+    PARA CADA venta EN ventas
+        SI venta.fecha == fecha
+            totalGanancia = totalGanancia + venta.total()
+        FIN SI
+    FIN
+    RETURN totalGanancia
+  FIN METODO
+FIN CLASE
